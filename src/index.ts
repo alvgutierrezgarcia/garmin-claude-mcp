@@ -111,6 +111,10 @@ function segmentStats(st: Streams, p: ReturnType<typeof prepare>, start: number,
   const moving = interpAt(d, m, end) - interpAt(d, m, start);
   const dist = end - start;
   let hrSum = 0, hrW = 0, hrMax = 0, cadSum = 0, cadW = 0, gain = 0, loss = 0;
+  // Elevation with hysteresis: only count a change once it exceeds ELEV_THRESHOLD,
+  // so altimeter noise does not add up to phantom climbing.
+  const ELEV_THRESHOLD = 2;
+  let ref: number | null = null;
   for (let k = 1; k < n; k++) {
     if (d[k] <= start || d[k - 1] >= end) continue;
     const w = m[k] - m[k - 1];
@@ -121,11 +125,12 @@ function segmentStats(st: Streams, p: ReturnType<typeof prepare>, start: number,
     }
     const cad = st.cadence?.[k];
     if (cad != null && cad > 0 && w > 0) { cadSum += cad * w; cadW += w; }
-    const a0 = st.altitude?.[k - 1];
     const a1 = st.altitude?.[k];
-    if (a0 != null && a1 != null) {
-      const da = a1 - a0;
-      if (da > 0) gain += da; else loss -= da;
+    if (a1 != null && isFinite(a1)) {
+      if (ref == null) ref = st.altitude?.[k - 1] ?? a1;
+      const da = a1 - (ref as number);
+      if (da >= ELEV_THRESHOLD) { gain += da; ref = a1; }
+      else if (da <= -ELEV_THRESHOLD) { loss -= da; ref = a1; }
     }
   }
   return {
