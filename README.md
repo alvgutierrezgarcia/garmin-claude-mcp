@@ -62,8 +62,16 @@ You will see a password page. Enter your `MCP_PASSWORD`. Once connected on web, 
 
 | Tool | What it does |
 | --- | --- |
-| `getRecentActivities` | Recent training history |
-| `getWellness` | Sleep, HRV, resting HR, recovery signals |
+| `getRecentActivities` | Training history by days back or date range; compact summary by default, `full` for raw objects |
+| `getActivity` | Full detail of one activity, including detected intervals |
+| `getActivitySplits` | Per-km (or custom) splits from the streams: pace on moving time, HR, cadence, elevation, stops |
+| `getActivitySegment` | Stats for any stretch of an activity, e.g. km 6 to 16 |
+| `getBestEfforts` | Fastest 400 m, 1 km, mile, 3 km, 5 km, 10 km, 15 km, half inside an activity |
+| `getActivityStreams` | Resampled time series (pace, HR, cadence, altitude...) |
+| `updateActivity` | Set name, notes, RPE and feel on an activity |
+| `getWellness` | Sleep, HRV, resting HR, recovery signals, by days back or date range |
+| `getAthlete` | Athlete profile and sport settings (zones, thresholds) |
+| `listEvents` | Calendar events in any date range |
 | `listUpcomingEvents` | What is already on the calendar |
 | `createWorkout` | Writes a structured workout, which syncs to Garmin |
 | `updateWorkout` | Edits an existing planned workout |
